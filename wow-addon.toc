@@ -8,6 +8,7 @@
 Core.lua
 MovableWindows.lua
 FiveSecondRule.lua
+ActionBarPageReminder.lua
 CarrotOnAStick.lua
 Revelation.lua
 PvPBalance.lua
