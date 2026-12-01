@@ -63,6 +63,10 @@ Restart WoW after installing the new file. Group finder role filter starts off. 
 In the native Looking For Group Browse tab, open the top-right cog menu for All roles, Tanks, or Healers and Hide groups. Roles filter only solo Players, including players with more than one role. Hide groups removes group results and empty sections. Your own listing and the native Ignore Suggested Level option stay unchanged. Missing role data does not match Tanks or Healers
 Filters cached results only, with native sorting. No extra searches, automatic refreshes, or automatic invites. All roles and visible groups are restored after a UI reload or login
 
+## Eclipse buff icon
+
+On a druid, the Eclipse icon shows active charges and time remaining. Out of combat, use `/jjeclipse`, then right-drag the `E` marker and release to save its position. Toggle Eclipse buff icon in `/jj`, then click Reload
+
 ## Revelation proc icon
 
 Shows the Revelation buff icon while your next guaranteed spell crit is available. To move it out of combat, use `/jjrevelation`, then right-drag the `R` marker. Release to save. Toggle Revelation proc icon in `/jj`, then click Reload
