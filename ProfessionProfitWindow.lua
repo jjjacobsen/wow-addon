@@ -57,6 +57,9 @@ function addon.AttachProfessionProfitWindow(profession)
             GameTooltip:AddDoubleLine(indent .. line.quantity .. " x " .. (line.link or ("Item " .. line.itemID)),
                 line.expanded and "" or Money(line.cost), 1, 1, 1, 1, 1, 1)
         end
+        GameTooltip:AddDoubleLine("Gross sale", Money(entry.sale), 1, 0.82, 0, 1, 1, 1)
+        GameTooltip:AddDoubleLine("AH fee (5%)", Money(entry.saleCut), 1, 0.82, 0, 1, 1, 1)
+        GameTooltip:AddDoubleLine("Net proceeds", Money(entry.netSale), 1, 0.82, 0, 1, 1, 1)
         if entry.listings ~= nil then
             GameTooltip:AddDoubleLine("AH listings", tostring(entry.listings), 1, 0.82, 0, 1, 1, 1)
         end
@@ -359,8 +362,8 @@ function addon.AttachProfessionProfitWindow(profession)
         Text(view.page, 330, -93, 32, "GameFontNormal"):SetText("Qty")
         Text(view.page, 368, -93, 64, "GameFontNormal"):SetText("AH units")
         Text(view.page, 438, -93, 126, "GameFontNormal"):SetText("Cash materials")
-        Text(view.page, 570, -93, 126, "GameFontNormal"):SetText("Sale value")
-        Text(view.page, 702, -93, 144, "GameFontNormal"):SetText("Margin before AH fees")
+        Text(view.page, 570, -93, 126, "GameFontNormal"):SetText("Gross sale")
+        Text(view.page, 702, -93, 144, "GameFontNormal"):SetText("Net cash profit")
         view.scroll = CreateFrame("ScrollFrame", nil, view.page, "ScrollFrameTemplate")
         view.scroll:SetPoint("TOPLEFT", 16, -120)
         view.scroll:SetPoint("BOTTOMRIGHT", -40, 40)

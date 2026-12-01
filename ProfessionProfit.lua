@@ -1,5 +1,13 @@
 local _, addon = ...
 
+local function AuctionSale(unitPrice, quantity)
+    if unitPrice == nil or quantity == nil then return end
+    local gross = unitPrice * quantity
+    -- Estimate one faction AH sale for the whole quantity. The 5% cut rounds down to copper.
+    local cut = math.floor(gross / 20)
+    return gross, gross - cut, cut
+end
+
 function addon.AttachProfessionProfit(profession)
     local catalog, character, priceCache
     local function Inputs()
@@ -132,8 +140,8 @@ function addon.AttachProfessionProfit(profession)
             if expanded and link and FarmRaw(ingredient.itemID) then
                 if farm then
                     local price = SalePrice(link, catalog.items[ingredient.itemID])
-                    line.source, line.cost = "Farmed, zero cash", 0
-                    line.forgone = price and price * quantity
+                    local _, net = AuctionSale(price, quantity)
+                    line.source, line.cost, line.forgone = "Farmed, zero cash", 0, net
                     AddCost(entry, 0, line.forgone)
                 else
                     BuyIngredient(line, entry)
@@ -223,16 +231,16 @@ function addon.AttachProfessionProfit(profession)
                     entry.supply, entry.listings = addon.AuctionPrices.Supply(link)
                     Ingredients(recipeID, 1, entry, producers, {}, 0)
                     local price, reason = SalePrice(link, recipe)
-                    entry.sale = price and recipe.quantity and price * recipe.quantity
+                    entry.sale, entry.netSale, entry.saleCut = AuctionSale(price, recipe.quantity)
                     if reason then Issue(entry, reason) end
-                    if entry.sale and entry.cash then
-                        entry.margin = entry.sale - entry.cash
+                    if entry.netSale and entry.cash then
+                        entry.margin = entry.netSale - entry.cash
                         entry.materialMargin = entry.forgone and entry.margin - entry.forgone
                     end
                     if entry.needsRecipe and not character.gold.includeUnlearned then
                         hidden = hidden + 1
                     elseif not itemAvailable or recipe.quantity == nil
-                        or entry.cash == nil or entry.sale == nil or entry.margin == nil then
+                        or entry.cash == nil or entry.netSale == nil or entry.margin == nil then
                         unavailable = unavailable + 1
                     else
                         table.insert(rows, entry)
@@ -335,8 +343,16 @@ function addon.AttachProfessionProfit(profession)
         end
         local reason
         basket.savedPrice, reason = SalePrice(basket.link, recipe)
+        basket.sale, basket.netSale, basket.saleCut = AuctionSale(basket.savedPrice, basket.quantity)
         if reason then Issue(basket, reason) end
         return basket
+    end
+
+    function profession.RecordSale(record)
+        local lowest = addon.AuctionPrices.LookupLowest(record.link)
+        local _, net = AuctionSale(lowest, record.quantity)
+        local netUnit = net and net / record.quantity
+        return lowest, netUnit, netUnit and netUnit - record.unitCost
     end
 
     function profession.InitializeGold()

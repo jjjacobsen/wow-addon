@@ -26,7 +26,7 @@ local function ItemTooltip(row)
     GameTooltip:AddLine(mode, 1, 1, 1, true)
     local basis = record.prices == "median" and "14-day median" or "Latest lowest"
     GameTooltip:AddLine("Estimated full replacement cost: vendor base prices, then " .. basis, 1, 0.82, 0, true)
-    GameTooltip:AddLine("Includes materials already in your bags. Margin is before AH fees", 1, 1, 1, true)
+    GameTooltip:AddLine("Includes materials already in your bags", 1, 1, 1, true)
     GameTooltip:Show()
 end
 
@@ -87,8 +87,7 @@ function addon.CreateProfessionCraftRecordsView(profession, view)
             if not row then row = MakeRow() records.rows[index] = row end
             row:SetPoint("TOPLEFT", 0, -(offset + index - 1) * ROW_HEIGHT)
             local record = entry.record
-            local lowest = addon.AuctionPrices.LookupLowest(record.link)
-            local margin = lowest and lowest - record.unitCost
+            local lowest, _, margin = profession.RecordSale(record)
             row.record, row.recordIndex = record, entry.index
             row.item:SetText(record.link or record.name)
             row.quantity:SetText(record.quantity)
@@ -135,7 +134,7 @@ function addon.CreateProfessionCraftRecordsView(profession, view)
     end)
     Text(records, 108, -35, 738, "GameFontNormalLarge"):SetText("Craft records")
     for _, heading in ipairs({ { 40, 211, "Item" }, { 257, 43, "Qty" }, { 306, 110, "Recorded" },
-        { 422, 136, "Craft cost / unit" }, { 564, 136, "AH lowest / unit" }, { 706, 140, "Margin / unit" } }) do
+        { 422, 136, "Craft cost / unit" }, { 564, 136, "Gross AH lowest / unit" }, { 706, 140, "Net profit / unit" } }) do
         Text(records, heading[1], -75, heading[2], "GameFontNormalSmall"):SetText(heading[3])
     end
     records.scroll = CreateFrame("ScrollFrame", nil, records, "ScrollFrameTemplate")
@@ -154,7 +153,7 @@ function addon.CreateProfessionCraftRecordsView(profession, view)
     records.scroll:HookScript("OnSizeChanged", RenderRows)
     records.scroll:HookScript("OnShow", RenderRows)
     records.scroll:HookScript("OnHide", RenderRows)
-    Text(records, 16, -519, 862):SetText("Current AH lowest from the saved scan. Margin before AH fees")
+    Text(records, 16, -519, 862):SetText("AH lowest from the saved scan. Net profit includes the 5% AH fee on the remaining batch")
     function view.OpenRecords()
         view.page:Hide()
         view.detail:Hide()

@@ -125,16 +125,17 @@ function addon.CreateProfessionDetailView(profession, view)
         end
         for index = #basket.lines + 1, #detail.rows do detail.rows[index]:Hide() end
         detail.content:SetHeight(math.max(1, #basket.lines * ROW_HEIGHT))
-        local salePrice = basket.savedPrice
         local cost = known and ah + vendor or nil
-        local sale = salePrice and basket.quantity and salePrice * basket.quantity
+        local net = basket.netSale
         detail.yield:SetText(detail.count .. " crafts  |  Produces " .. (basket.quantity or "?") .. " items")
         detail.values[1]:SetText(Money(known and ah or nil))
         detail.values[2]:SetText(Money(vendor))
         detail.values[3]:SetText(Money(cost))
-        detail.values[4]:SetText(Money(salePrice))
-        detail.values[5]:SetText(Money(sale))
-        detail.values[6]:SetText(Money(sale and cost and sale - cost))
+        detail.values[4]:SetText(Money(basket.savedPrice))
+        detail.values[5]:SetText(Money(basket.sale))
+        detail.values[6]:SetText(Money(basket.saleCut))
+        detail.values[7]:SetText(Money(net))
+        detail.values[8]:SetText(Money(net and cost and net - cost))
         detail.issues:SetText(table.concat(basket.issues, "; "))
         local _, _, scannedAt = addon.AuctionPrices.Lookup()
         detail.scan:SetText(scannedAt and ("Saved scan " .. date("%Y-%m-%d %H:%M", scannedAt)) or "No saved full scan")
@@ -222,13 +223,13 @@ function addon.CreateProfessionDetailView(profession, view)
     detail.yield = Text(detail, 16, -149, 360)
     Text(detail, 390, -149, 456, "GameFontDisableSmall"):SetText("Owned items excluded. Farm inputs cost zero")
     detail.values = {}
-    local labels = { "Buy from AH", "Buy from vendors", "Total new spending",
-        "Output price / item", "Expected sale value", "Cash margin before AH fees" }
+    local labels = { "Buy from AH", "Buy from vendors", "Total new spending", "Gross price / item",
+        "Gross sale", "AH fee (5%)", "Net proceeds", "Net cash profit" }
     for index, label in ipairs(labels) do
-        local x = 16 + ((index - 1) % 3) * 288
-        local y = index <= 3 and -176 or -222
-        Text(detail, x, y, 270, "GameFontNormalSmall"):SetText(label)
-        detail.values[index] = Text(detail, x, y - 19, 270, "GameFontHighlight")
+        local x = 16 + ((index - 1) % 4) * 216
+        local y = index <= 4 and -176 or -222
+        Text(detail, x, y, 204, "GameFontNormalSmall"):SetText(label)
+        detail.values[index] = Text(detail, x, y - 19, 204, "GameFontHighlight")
     end
     for _, heading in ipairs({ { 16, 360, "Ingredient / source" }, { 386, 80, "Needed" }, { 476, 80, "Bags" },
         { 566, 90, "Remaining" }, { 666, 180, "Est. cost" } }) do
