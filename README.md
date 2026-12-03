@@ -17,7 +17,7 @@ Restart WoW, then enable `wow-addon` in the AddOns menu
 
 Use `/jj` to open the feature settings. Checkbox changes are saved between sessions. Tank mode and Enable Damage Meter take effect immediately. Other changes take effect after a UI reload
 Reload is enabled only when these saved selections differ from the settings applied at startup. Click Reload to apply them
-Reload-based features start enabled except Maximum camera zoom, Five-second rule, Filter Trade chat, PvP balance, and Group finder role filter. Turn off Hide buff collapse arrow to restore the native collapse button without buff consolidation
+Reload-based features start enabled except Maximum camera zoom, Five-second rule, Filter Trade chat, and Group finder role filter. Turn off Hide buff collapse arrow to restore the native collapse button without buff consolidation
 Close the window with Close, its top-right close button, or Escape. Pending selections remain when you reopen it
 
 Class icons for portraits starts enabled. Toggle it in `/jj`, then click Reload to apply it to your portrait and other player portraits. NPC portraits and the rare-elite player border are unchanged
@@ -70,11 +70,6 @@ On a druid, the Eclipse icon shows active charges and time remaining. Out of com
 ## Revelation proc icon
 
 Shows the Revelation buff icon while your next guaranteed spell crit is available. To move it out of combat, use `/jjrevelation`, then right-drag the `R` marker. Release to save. Toggle Revelation proc icon in `/jj`, then click Reload
-
-## PvP balance
-
-Enable PvP balance in `/jj`, then click Reload. The counter shows in battlegrounds and arenas. In the open world it shows during detected PvP combat, not just because you are flagged. Right-drag it to move it. Its position is saved
-`5 v 4` means five living allies detected (including you if alive) and four attackable players detected. Counts use nameplates and available range checks for group members and your target. Hidden players can be missed, especially with nameplates off
 
 ## Tank nameplates
 

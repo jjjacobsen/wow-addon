@@ -8,11 +8,9 @@
 Core.lua
 MovableWindows.lua
 FiveSecondRule.lua
-ActionBarPageReminder.lua
 CarrotOnAStick.lua
 Revelation.lua
 Eclipse.lua
-PvPBalance.lua
 BattlegroundInviteTimer.lua
 MinimapButtons.lua
 ProfessionSkillRequirements.lua
