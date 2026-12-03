@@ -51,7 +51,7 @@ end
 local function CreateSettings()
     local window = CreateFrame("Frame", "JJSettingsFrame", UIParent, "BasicFrameTemplate")
     window:Hide()
-    local rows = math.ceil((#features + 2) / 2)
+    local rows = math.ceil((#features + 3) / 2)
     window:SetSize(600, 84 + rows * 32)
     local function PositionCheckbox(checkbox, index)
         local column = math.floor((index - 1) / rows)
@@ -135,6 +135,18 @@ local function CreateSettings()
     end
     damageMeter:SetScript("OnClick", ToggleDamageMeter)
 
+    local trinkets = CreateFrame("CheckButton", nil, window, "UICheckButtonTemplate")
+    PositionCheckbox(trinkets, #features + 3)
+    trinkets.Text:SetText("PvP trinket swap")
+    trinkets:SetChecked(addon.IsPvPTrinketsEnabled())
+    local function ToggleTrinkets()
+        addon.TogglePvPTrinkets()
+        local enabled = addon.IsPvPTrinketsEnabled()
+        trinkets:SetChecked(enabled)
+        print("wow-addon: PvP trinket swap " .. (enabled and "on" or "off"))
+    end
+    trinkets:SetScript("OnClick", ToggleTrinkets)
+
     SLASH_JJSETTINGS1 = "/jj"
     SlashCmdList.JJSETTINGS = function(message)
         local command = message:lower():match("^%s*(.-)%s*$")
@@ -178,12 +190,14 @@ local function CreateSettings()
             addon.AlchemyCommand()
         elseif command == "alchscan" then
             addon.AlchemyScanCommand()
+        elseif command == "trinkets" then
+            ToggleTrinkets()
         elseif command == "tank" then
             ToggleTankMode()
         elseif command == "dmg" then
             ToggleDamageMeter()
         else
-            print("wow-addon: /jj, /jj rw, /jj bank, /jj free, /jj scan, /jj clear, /jj tank, /jj dmg, /jj lw, /jj lwscan, /jj empty, /jj cook, /jj cookscan, /jj fa, /jj fascan, /jj eng, /jj engscan, /jj tailor, /jj tailorscan, /jj alchemy, /jj alchscan")
+            print("wow-addon: /jj, /jj rw, /jj bank, /jj free, /jj scan, /jj clear, /jj tank, /jj trinkets, /jj dmg, /jj lw, /jj lwscan, /jj empty, /jj cook, /jj cookscan, /jj fa, /jj fascan, /jj eng, /jj engscan, /jj tailor, /jj tailorscan, /jj alchemy, /jj alchscan")
         end
     end
 end

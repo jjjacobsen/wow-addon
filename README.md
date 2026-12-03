@@ -71,6 +71,11 @@ On a druid, the Eclipse icon shows active charges and time remaining. Out of com
 
 Shows the Revelation buff icon while your next guaranteed spell crit is available. To move it out of combat, use `/jjrevelation`, then right-drag the `R` marker. Release to save. Toggle Revelation proc icon in `/jj`, then click Reload
 
+## PvP trinket swap
+
+Use `/jj trinkets` or the PvP trinket swap checkbox in `/jj`. It starts off per character and applies immediately. Put Defiler's Talisman or Greater Insignia of the Horde in the upper trinket slot and keep the other in your bags. An empty upper slot also works. The lower slot and unrelated gear are left alone
+Out of combat, the Talisman has priority unless it is on cooldown and the Insignia is ready. After Talisman use, the swap waits the full 15 seconds so it cannot cancel the shield early. If both are on cooldown, the Talisman has priority again. Equipping a trinket can briefly lock its use. Use `/use 13` in your macro to activate whichever trinket is equipped
+
 ## Tank nameplates
 
 Use the Tank mode checkbox in `/jj` or `/jj tank` to toggle tank mode immediately. The checkbox stays in sync with the command and does not enable Reload

@@ -3,7 +3,7 @@
 ## Notes: Jonah's personal WoW tweaks
 ## Author: Jonah Jacobsen
 ## SavedVariables: JJSettings, JJAuctionPrices, JJFlightDurations, JJLWCatalog, JJCookingCatalog, JJFirstAidCatalog, JJEngineeringCatalog, JJTailoringCatalog, JJAlchemyCatalog
-## SavedVariablesPerCharacter: JJTankMode, JJDamageMeterEnabled, JJSavedBank, JJFreeSlotKeep, JJLWCharacter, JJCookingCharacter, JJFirstAidCharacter, JJEngineeringCharacter, JJTailoringCharacter, JJAlchemyCharacter, JJProfessionCooldowns
+## SavedVariablesPerCharacter: JJTankMode, JJDamageMeterEnabled, JJSavedBank, JJFreeSlotKeep, JJLWCharacter, JJCookingCharacter, JJFirstAidCharacter, JJEngineeringCharacter, JJTailoringCharacter, JJAlchemyCharacter, JJProfessionCooldowns, JJPvPTrinketsEnabled, JJPvPTrinketCooldowns
 
 Core.lua
 MovableWindows.lua
@@ -12,6 +12,7 @@ CarrotOnAStick.lua
 Revelation.lua
 Eclipse.lua
 BattlegroundInviteTimer.lua
+PvPTrinkets.lua
 MinimapButtons.lua
 ProfessionSkillRequirements.lua
 ProfessionRecipeRequirements.lua
