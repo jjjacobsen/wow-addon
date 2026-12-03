@@ -237,6 +237,10 @@ Buy finished inputs prices ingredients directly. Buy raw materials expands only 
 Rows and nested tooltips use the shared Gold view. Missing prices, unsupported recipes, ambiguous producers, cycles, and outputs that cannot be auctioned hide affected rows. Margins include the 5% faction AH cut. No automatic crafts, purchases, or listings
 Calculations run only on opening the window, changing a filter, or confirming AH price clearing. Capture, learning, item events, and AH scan completion do not refresh profit rows. Reopen the window to use those inputs. Hidden windows do not calculate
 
+## Profession cooldown reminders
+
+Carry your Salt Shaker and open your own Alchemy window once so the addon can check Transmute: Arcanite. The minimap badge shows how many tracked cooldowns are ready and the time until the next one. Hover for each timer. Ready means the cooldown has ended, not that you have the reagents. Known timers survive logout on that character. Toggle Profession cooldown reminders in `/jj`, then click Reload
+
 ## Alchemy profit
 
 Right-click the Alchemy minimap icon to open Alchemy and scan recipes. Left-click it or use `/jj alchemy` to see profit per craft. To scan manually, use `/jj alchscan` with your own Alchemy window open
