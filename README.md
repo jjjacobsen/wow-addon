@@ -239,7 +239,7 @@ Calculations run only on opening the window, changing a filter, or confirming AH
 
 ## Profession cooldown reminders
 
-Carry your Salt Shaker and open your own Alchemy window once so the addon can check Transmute: Arcanite. The minimap badge shows how many tracked cooldowns are ready and the time until the next one. Hover for each timer. Ready means the cooldown has ended, not that you have the reagents. Known timers survive logout on that character. Toggle Profession cooldown reminders in `/jj`, then click Reload
+Carry your Salt Shaker and open your own Alchemy window once so the addon can check Transmute: Arcanite. The minimap badge turns green when a cooldown is ready and shows the time until the next one. Hover for each timer. Ready means the cooldown has ended, not that you have the reagents. Known timers survive logout on that character. Toggle Profession cooldown reminders in `/jj`, then click Reload
 
 ## Alchemy profit
 

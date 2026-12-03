@@ -16,7 +16,7 @@ function addon.CreateProfessionCooldownReminder()
     local badge = CreateFrame("Frame", nil, Minimap)
     badge:Hide()
     badge:SetSize(32, 32)
-    badge:SetPoint("TOPRIGHT", Minimap, "TOPLEFT", -2, 0)
+    badge:SetPoint("TOPRIGHT", Minimap, "TOPLEFT", -6, 0)
     badge:SetFrameLevel(Minimap:GetFrameLevel() + 5)
     badge:EnableMouse(true)
 
@@ -31,9 +31,6 @@ function addon.CreateProfessionCooldownReminder()
     border:SetAllPoints()
     border:SetAtlas("UI-HUD-Minimap-Frame-Cycle")
 
-    local count = badge:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
-    count:SetPoint("BOTTOMRIGHT")
-    count:SetTextColor(0.2, 1, 0.2)
     local countdown = badge:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
     countdown:SetPoint("TOP", badge, "BOTTOM", 0, 1)
 
@@ -49,7 +46,6 @@ function addon.CreateProfessionCooldownReminder()
 
         local now = GetServerTime()
         local firstReady, nextCooldown, nextSeconds
-        local readyCount = 0
         local hovered = GameTooltip:GetOwner() == badge
         if hovered then
             GameTooltip:ClearLines()
@@ -60,7 +56,6 @@ function addon.CreateProfessionCooldownReminder()
             if seconds then
                 if seconds <= 0 then
                     firstReady = firstReady or cooldown
-                    readyCount = readyCount + 1
                 elseif not nextSeconds or seconds < nextSeconds then
                     nextCooldown, nextSeconds = cooldown, seconds
                 end
@@ -72,7 +67,8 @@ function addon.CreateProfessionCooldownReminder()
         end
         icon:SetTexture((firstReady or nextCooldown or cooldowns[1]).icon)
         icon:SetDesaturated(not firstReady)
-        count:SetText(readyCount > 0 and readyCount or "")
+        local tint = firstReady and 0.2 or 1
+        border:SetVertexColor(tint, 1, tint)
         countdown:SetText(nextSeconds and FormatDuration(nextSeconds) or (firstReady and "" or "?"))
         badge:Show()
         if hovered then
