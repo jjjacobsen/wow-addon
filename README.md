@@ -15,7 +15,7 @@ Restart WoW, then enable `wow-addon` in the AddOns menu
 
 ## Settings
 
-Use `/jj` to open the feature settings. Checkbox changes are saved between sessions. Tank mode and Enable Damage Meter take effect immediately. Other changes take effect after a UI reload
+Use `/jj` to open the feature settings. Checkbox changes are saved between sessions. Tank mode, PvP trinket swap, and Enable Damage Meter take effect immediately. Other changes take effect after a UI reload
 Reload is enabled only when these saved selections differ from the settings applied at startup. Click Reload to apply them
 Reload-based features start enabled except Maximum camera zoom, Five-second rule, Filter Trade chat, and Group finder role filter. Turn off Hide buff collapse arrow to restore the native collapse button without buff consolidation
 Close the window with Close, its top-right close button, or Escape. Pending selections remain when you reopen it
@@ -73,7 +73,7 @@ Shows the Revelation buff icon while your next guaranteed spell crit is availabl
 
 ## PvP trinket swap
 
-Use `/jj trinkets` or the PvP trinket swap checkbox in `/jj`. It starts off per character and applies immediately. Put Defiler's Talisman or Greater Insignia of the Horde in the upper trinket slot and keep the other in your bags. An empty upper slot also works. The lower slot and unrelated gear are left alone
+Equip the set named `pvp` to enable trinket swapping (case-insensitive). Equipping any other named set disables it. `/jj trinkets` and the PvP trinket swap checkbox still override it immediately. Your choice is saved per character until the next successful set equip. Put Defiler's Talisman or Greater Insignia of the Horde in the upper trinket slot and keep the other in your bags. An empty upper slot also works. The lower slot and unrelated gear are left alone
 Out of combat, the Talisman has priority unless it is on cooldown and the Insignia is ready. After Talisman use, the swap waits the full 15 seconds so it cannot cancel the shield early. If both are on cooldown, the Talisman has priority again. Equipping a trinket can briefly lock its use. Use `/use 13` in your macro to activate whichever trinket is equipped
 
 ## Tank nameplates

@@ -9,7 +9,7 @@ local shieldDuration = 15
 local insignia = 274444
 local useDuration = { [insignia] = 300 }
 for _, id in ipairs(talismans) do useDuration[id] = 180 end
-local inWorld, timer, queued, attempted
+local inWorld, swapPending, timer, queued, attempted
 
 function addon.IsPvPTrinketsEnabled()
     return JJPvPTrinketsEnabled == true
@@ -18,6 +18,25 @@ end
 local function CancelRefresh()
     if timer then timer:Cancel() end
     timer, queued = nil, nil
+end
+
+local function SetEnabled(enabled)
+    if JJPvPTrinketsEnabled == enabled then return end
+    JJPvPTrinketsEnabled = enabled
+    if not enabled then CancelRefresh() end
+    EventRegistry:TriggerEvent("wow-addon.PvPTrinketsEnabledChanged", enabled)
+end
+
+local function IsWearingPvPSet()
+    local equippedName
+    for _, setID in ipairs(C_EquipmentSet.GetEquipmentSetIDs()) do
+        local name, _, _, isEquipped = C_EquipmentSet.GetEquipmentSetInfo(setID)
+        if isEquipped then
+            if equippedName then return false end -- Multiple matches are ambiguous.
+            equippedName = name
+        end
+    end
+    return equippedName ~= nil and equippedName:lower() == "pvp"
 end
 
 local function ReadCooldown(id, worn, carried, now, serverNow)
@@ -80,7 +99,7 @@ end
 
 Refresh = function()
     CancelRefresh()
-    if not inWorld or not addon.IsPvPTrinketsEnabled() then return end
+    if not inWorld or swapPending or not addon.IsPvPTrinketsEnabled() then return end
     local worn = GetInventoryItemID("player", upper)
     if worn and not useDuration[worn] then
         attempted = nil
@@ -136,7 +155,7 @@ Refresh = function()
 end
 
 function addon.TogglePvPTrinkets()
-    JJPvPTrinketsEnabled = not addon.IsPvPTrinketsEnabled()
+    SetEnabled(not addon.IsPvPTrinketsEnabled())
     attempted = nil
     Refresh()
 end
@@ -146,10 +165,11 @@ for _, event in ipairs({
     "PLAYER_ENTERING_WORLD", "PLAYER_LEAVING_WORLD", "PLAYER_EQUIPMENT_CHANGED",
     "PLAYER_REGEN_ENABLED", "PLAYER_ALIVE", "PLAYER_UNGHOST", "BAG_UPDATE_DELAYED",
     "BAG_UPDATE_COOLDOWN", "ITEM_UNLOCKED", "CURSOR_CHANGED",
+    "EQUIPMENT_SWAP_PENDING", "EQUIPMENT_SWAP_FINISHED",
 }) do
     frame:RegisterEvent(event)
 end
-frame:SetScript("OnEvent", function(_, event, slot)
+frame:SetScript("OnEvent", function(_, event, arg, setID)
     if event == "PLAYER_LEAVING_WORLD" then
         inWorld = false
         CancelRefresh()
@@ -157,11 +177,25 @@ frame:SetScript("OnEvent", function(_, event, slot)
     elseif event == "PLAYER_ENTERING_WORLD" then
         inWorld = true
         attempted = nil
+    elseif event == "EQUIPMENT_SWAP_PENDING" then
+        swapPending = true
+        CancelRefresh()
+        return
+    elseif event == "EQUIPMENT_SWAP_FINISHED" then
+        -- Forever 71139: PENDING has no payload. FINISHED carries result and set ID.
+        swapPending = nil
+        attempted = nil
+        if arg and setID then
+            local name = C_EquipmentSet.GetEquipmentSetInfo(setID)
+            if name and name ~= "" then SetEnabled(name:lower() == "pvp") end
+        end
     elseif event == "PLAYER_REGEN_ENABLED" or event == "BAG_UPDATE_DELAYED" then
         attempted = nil
     elseif event == "PLAYER_EQUIPMENT_CHANGED" then
-        if slot ~= upper and slot ~= lower then return end
+        if arg ~= upper and arg ~= lower then return end
         attempted = nil
     end
-    if inWorld and addon.IsPvPTrinketsEnabled() and not queued then ScheduleRefresh(0) end
+    if not inWorld or swapPending then return end
+    if JJPvPTrinketsEnabled == nil then SetEnabled(IsWearingPvPSet()) end
+    if addon.IsPvPTrinketsEnabled() and not queued then ScheduleRefresh(0) end
 end)
