@@ -7,12 +7,18 @@ addon.RegisterFeature("groupFinderRoleFilter", "Group finder role filter", funct
 
     EventUtil.ContinueOnAddOnLoaded("Blizzard_GroupFinder_VanillaStyle", function()
         local browse = LFGBrowseFrame
-        local role = "all"
+        local roles = {}
+        local classes = {}
         local hideGroups = false
         local filteringSuspended = false
 
+        local function HasActiveFilters()
+            return hideGroups or next(roles) ~= nil or next(classes) ~= nil
+        end
+
         local function UpdateResults()
             if not C_ChatInfo.InChatMessagingLockdown() then
+                -- Render cached IDs without starting a search
                 browse:UpdateResults()
             end
         end
@@ -28,16 +34,27 @@ addon.RegisterFeature("groupFinderRoleFilter", "Group finder role filter", funct
             if info.numMembers > 1 then
                 return hideGroups
             end
-            if role == "all" then
+            if not next(roles) and not next(classes) then
                 return false
             end
             local player = C_LFGList.GetSearchResultPlayerInfo(resultID, 1)
-            return not (player and player.lfgRoles and player.lfgRoles[role])
+            if not player or (next(classes) and not classes[player.classFilename]) then
+                return true
+            end
+            if not next(roles) then
+                return false
+            end
+            for role in pairs(roles) do
+                if player.lfgRoles and player.lfgRoles[role] then
+                    return false
+                end
+            end
+            return true
         end
 
         local function FilterResults()
             -- Both search-info APIs return secret fields during chat lockdown
-            if filteringSuspended or C_ChatInfo.InChatMessagingLockdown() or (role == "all" and not hideGroups) then
+            if filteringSuspended or C_ChatInfo.InChatMessagingLockdown() or not HasActiveFilters() then
                 return
             end
             local provider = browse.ScrollBox:GetDataProvider()
@@ -76,13 +93,13 @@ addon.RegisterFeature("groupFinderRoleFilter", "Group finder role filter", funct
                 if resultID == Enum.AddOnRestrictionType.Chat then
                     filteringSuspended = state ~= Enum.AddOnRestrictionState.Inactive
                     -- This event runs before activation or after deactivation
-                    if self:IsShown() and (role ~= "all" or hideGroups) then
+                    if self:IsShown() and HasActiveFilters() then
                         UpdateResults()
                     end
                 end
                 return
             end
-            if event ~= "LFG_LIST_SEARCH_RESULT_UPDATED" or filteringSuspended or C_ChatInfo.InChatMessagingLockdown() or (role == "all" and not hideGroups) or not self:IsShown() then
+            if event ~= "LFG_LIST_SEARCH_RESULT_UPDATED" or filteringSuspended or C_ChatInfo.InChatMessagingLockdown() or not HasActiveFilters() or not self:IsShown() then
                 return
             end
             local provider = self.ScrollBox:GetDataProvider()
@@ -98,19 +115,28 @@ addon.RegisterFeature("groupFinderRoleFilter", "Group finder role filter", funct
             end
         end)
 
+        local classNames = LocalizedClassList()
+        local function AddFilterCheckbox(menu, label, selection, key)
+            menu:CreateCheckbox(label, function() return selection[key] ~= nil end, function()
+                selection[key] = not selection[key] or nil
+                UpdateResults()
+            end)
+        end
+
         -- Blizzard shares this tag with the listing tab's options menu
         Menu.ModifyMenu("MENU_LFG_LISTING_SETTINGS", function(owner, root)
             if owner ~= browse.OptionsButton then
                 return
             end
             root:CreateDivider()
-            root:CreateTitle("Role")
-            for _, choice in ipairs({ { "All roles", "all" }, { "Tanks", "tank" }, { "Healers", "healer" } }) do
-                root:CreateRadio(choice[1], function() return role == choice[2] end, function()
-                    role = choice[2]
-                    -- UpdateResults renders cached IDs without starting a search
-                    UpdateResults()
-                end)
+            local roleMenu = root:CreateButton("Roles")
+            AddFilterCheckbox(roleMenu, TANK, roles, "tank")
+            AddFilterCheckbox(roleMenu, HEALER, roles, "healer")
+            AddFilterCheckbox(roleMenu, DAMAGER, roles, "dps")
+
+            local classMenu = root:CreateButton("Classes")
+            for _, class in ipairs(CLASS_SORT_ORDER) do
+                AddFilterCheckbox(classMenu, classNames[class], classes, class)
             end
             root:CreateCheckbox("Hide groups", function() return hideGroups end, function()
                 hideGroups = not hideGroups

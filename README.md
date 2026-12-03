@@ -60,8 +60,8 @@ These rules are fixed. Native chat privacy restrictions can stop filtering while
 ## Group finder role filter
 
 Restart WoW after installing the new file. Group finder role filter starts off. Enable it in `/jj`, then click Reload
-In the native Looking For Group Browse tab, open the top-right cog menu for All roles, Tanks, or Healers and Hide groups. Roles filter only solo Players, including players with more than one role. Hide groups removes group results and empty sections. Your own listing and the native Ignore Suggested Level option stay unchanged. Missing role data does not match Tanks or Healers
-Filters cached results only, with native sorting. No extra searches, automatic refreshes, or automatic invites. All roles and visible groups are restored after a UI reload or login
+In Looking For Group → Browse, open the top-right cog. Under Roles and Classes, check any options you want. Solo players must match at least one choice in each active filter. Leave a filter empty to allow all. Hide groups is separate. Your own listing and the native level filter stay unchanged
+Filters cached results only, with native sorting. No extra searches, automatic refreshes, or automatic invites. Role, class, and group filters reset after a UI reload or login
 
 ## Eclipse buff icon
 
