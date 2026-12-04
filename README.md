@@ -138,11 +138,6 @@ Owned stacks also show AH totals for that stack. Native recipe outputs show tota
 Prices are account-wide in `JJAuctionPrices`, separate from `JJSettings`, and grouped by region, independent PvP/RP/Hardcore rules, and faction, not realm
 `/jj clear` asks for confirmation, then clears only the current market's prices and history and cancels its active scan. It keeps settings, other markets, and the scan cooldown
 
-## Flask Watch
-
-At a faction capital auction house, click Flask Watch in the title bar and click Start. The watch checks live prices about every 10 seconds, subject to AH throttling. The watch prepares one Flask of Supreme Power for 2 hours at the exact lowest competitor price. On a tie it prepares only if a competitor row appears before your first row at that price. Otherwise it holds. Review the fields and click Blizzard's Create Auction button. The watch checks again 10 seconds after posting. There is no minimum price or profit check
-Cancel 1 stays in place. With no flasks in your bags, click it and confirm each undercut listing. The queue uses the lowest auction ID first as an estimate of posting order. Tied and cheaper listings stay up. Collect canceled items from your mailbox before restarting. Posting and canceling each require your click. Closing the watch window or the AH stops the watch. Disable Flask Watch in `/jj` and reload to remove it
-
 ## Waylaid crate tooltips
 
 The Waylaid crate tooltips feature starts enabled. Toggle it in `/jj`, then click Reload

@@ -48,9 +48,6 @@ GroupFinderRoleFilter.lua
 SavedBank.lua
 FreeSlot.lua
 AuctionHousePrices.lua
-FlaskWatchActions.lua
-FlaskWatchMarket.lua
-FlaskWatch.lua
 WaylaidCratesData.lua
 WaylaidCrates.lua
 CraftsmanWritsData.lua
