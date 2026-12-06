@@ -26,8 +26,13 @@ local guildLinkTypes = {
     community = true,
 }
 
-local function FilterMessage(_, event, message, _, _, _, _, _, zoneChannelID)
+local function FilterMessage(_, event, message, _, _, _, _, _, zoneChannelID, _, _, _, _, senderGUID)
     if event ~= "CHAT_MSG_YELL" and not tradeChannels[zoneChannelID] then
+        return false
+    end
+
+    local playerGUID = UnitGUID("player")
+    if canaccessvalue(senderGUID) and senderGUID and canaccessvalue(playerGUID) and senderGUID == playerGUID then
         return false
     end
 

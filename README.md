@@ -46,7 +46,7 @@ This uses the client's cost snapshot, not measured mana loss or a guarantee of z
 ## Trade chat filter
 
 Filter Trade chat starts off. Enable it in `/jj`, then click Reload
-Filters native General, Trade, Trade (Services), and yells, regardless of channel number or language. Other channels, including Trade (Local), are unchanged
+Filters native General, Trade, Trade (Services), and yells, regardless of channel number or language. Your own messages are not filtered. Other channels, including Trade (Local), are unchanged
 Messages are hidden for any of these rules, after removing link data, colors, textures, and atlases while keeping visible link text
 
 - All alphabetic characters are uppercase, with at least one letter. Numbers and punctuation alone do not match
