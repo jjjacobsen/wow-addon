@@ -13,6 +13,7 @@ CarrotOnAStick.lua
 Revelation.lua
 Eclipse.lua
 BattlegroundInviteTimer.lua
+AlteracBunkers.lua
 PvPTrinkets.lua
 MinimapButtons.lua
 ProfessionSkillRequirements.lua
