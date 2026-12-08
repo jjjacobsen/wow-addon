@@ -1,17 +1,21 @@
 local _, addon = ...
 
--- Forever 71309 AreaPOI IDs: Alliance controlled, Horde assault, Alliance conflict, destroyed.
-local bunkers = {
+-- Forever 71309 AreaPOI IDs: home control, enemy assault, home conflict, destroyed.
+local objectives = {
     { "Stonehearth Bunker", 1347, 1391, 1390, 1389 },
     { "Icewing Bunker", 1251, 1382, 1381, 1380 },
     { "Dun Baldar South Bunker", 1249, 1357, 1356, 1355 },
     { "Dun Baldar North Bunker", 1250, 1354, 1353, 1352 },
+    { "Iceblood Tower", 1252, 1379, 1378, 1377, "Horde" },
+    { "Tower Point", 1254, 1407, 1406, 1405, "Horde" },
+    { "East Frostwolf Tower", 1255, 1363, 1364, 1362, "Horde" },
+    { "West Frostwolf Tower", 1527, 1530, 1529, 1528, "Horde" },
 }
 local mapID, instanceID = 1459, 30
 local assaultDuration = 301 -- DBM-PvP #186 measured 300.4–301.3 seconds on Forever.
 local rowHeight = 16
 
-addon.RegisterFeature("alteracBunkers", "Alterac bunker timers", function(enabled)
+addon.RegisterFeature("alteracBunkers", "Alterac bunker and tower timers", function(enabled)
     if not enabled then return end
 
     local panel = CreateFrame("Frame", nil, UIParent)
@@ -48,7 +52,7 @@ addon.RegisterFeature("alteracBunkers", "Alterac bunker timers", function(enable
     background:SetAllPoints()
     background:SetColorTexture(0, 0, 0, 0.6)
     local rows = {}
-    for index = 1, #bunkers do
+    for index = 1, #objectives do
         local row = panel:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
         row:SetPoint("TOPLEFT", 6, -2 - (index - 1) * rowHeight)
         rows[index] = row
@@ -56,7 +60,7 @@ addon.RegisterFeature("alteracBunkers", "Alterac bunker timers", function(enable
 
     local events = CreateFrame("Frame")
     local ticker, timers
-    local controlled, present = {}, {}
+    local controlled, present, active = {}, {}, {}
     local function Stop()
         if ticker then ticker:Cancel() end
         ticker = nil
@@ -83,9 +87,10 @@ addon.RegisterFeature("alteracBunkers", "Alterac bunker timers", function(enable
             if not issecretvalue(id) then present[id] = true end
         end
 
-        local now, count = GetTime(), 0
-        for _, bunker in ipairs(bunkers) do
-            local name, home, assault, defense, destroyed = unpack(bunker)
+        local now = GetTime()
+        wipe(active)
+        for _, objective in ipairs(objectives) do
+            local _, home, assault, defense, destroyed = unpack(objective)
             local timer = timers[assault]
             if timer and timer.expires <= now then timer = nil end
             local defended = present[home] or present[defense]
@@ -99,16 +104,28 @@ addon.RegisterFeature("alteracBunkers", "Alterac bunker timers", function(enable
                     timer = { expires = now + assaultDuration, estimated = true }
                 end
                 -- A first sighting during an assault cannot start an estimated timer.
-                count = count + 1
-                if timer then
-                    seconds = math.ceil(timer.expires - now)
-                    rows[count]:SetFormattedText("%s%d:%02d  %s", timer.estimated and "~" or "", math.floor(seconds / 60), seconds % 60, name)
-                else
-                    rows[count]:SetFormattedText("--:--  %s", name)
-                end
+                active[#active + 1] = objective
             end
             controlled[assault] = defended
             timers[assault] = timer
+        end
+        table.sort(active, function(a, b)
+            local ta, tb = timers[a[3]], timers[b[3]]
+            local ea, eb = ta and ta.expires or math.huge, tb and tb.expires or math.huge
+            if ea == eb then return a[1] < b[1] end
+            return ea < eb
+        end)
+        local count = #active
+        for index, objective in ipairs(active) do
+            local name, _, assault, _, _, owner = unpack(objective)
+            local timer, row = timers[assault], rows[index]
+            local color = owner == "Horde" and "|cffff8080" or "|cff87bcff"
+            if timer then
+                local seconds = math.ceil(timer.expires - now)
+                row:SetFormattedText("%s%d:%02d  %s%s|r", timer.estimated and "~" or "", math.floor(seconds / 60), seconds % 60, color, name)
+            else
+                row:SetFormattedText("--:--  %s%s|r", color, name)
+            end
         end
         for index, row in ipairs(rows) do row:SetShown(index <= count) end
         panel:SetHeight(4 + count * rowHeight)
