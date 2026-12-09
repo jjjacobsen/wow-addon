@@ -9,6 +9,7 @@ Core.lua
 MovableWindows.lua
 FiveSecondRule.lua
 FeralManaBar.lua
+FeralClearcasting.lua
 CarrotOnAStick.lua
 Revelation.lua
 Eclipse.lua
