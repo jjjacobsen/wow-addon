@@ -216,7 +216,36 @@ local function StopScan(message)
     end
 end
 
+local function CredibleLow(priceUnits, units, lowest)
+    local support = math.min(100, math.ceil(units / 10))
+    if units < 100 or priceUnits[lowest] >= support then return lowest end
+
+    local prices = {}
+    for price in pairs(priceUnits) do
+        table.insert(prices, price)
+    end
+    table.sort(prices)
+    -- Find the first tight price band with real supply, not necessarily one large listing.
+    local right, inBand, below = 1, 0, 0
+    for _, price in ipairs(prices) do
+        if below >= support then break end
+        while right <= #prices and prices[right] <= price * 1.005 do
+            inBand = inBand + priceUnits[prices[right]]
+            right = right + 1
+        end
+        if inBand >= support then
+            return price >= lowest * 1.02 and price or lowest
+        end
+        below = below + priceUnits[price]
+        inBand = inBand - priceUnits[price]
+    end
+    return lowest
+end
+
 local function CommitScan()
+    for key, lowest in pairs(scan.lowest) do
+        scan.lowest[key] = CredibleLow(scan.priceUnits[key], scan.supply[key].units, lowest)
+    end
     local market = JJAuctionPrices.markets[scan.marketKey]
     local history = market and market.history or {}
     local day = Day()
@@ -253,6 +282,9 @@ local function ReadAuction(index)
         if not scan.lowest[key] or price < scan.lowest[key] then
             scan.lowest[key] = price
         end
+        local priceUnits = scan.priceUnits[key] or {}
+        scan.priceUnits[key] = priceUnits
+        priceUnits[price] = (priceUnits[price] or 0) + count
         local supply = scan.supply[key] or { units = 0, listings = 0 }
         scan.supply[key] = supply
         supply.units = supply.units + count
@@ -348,7 +380,8 @@ local function StartScan()
     end
     local startedAt = GetTime()
     scan = {
-        marketKey = MarketKey(), lowest = {}, supply = {}, pending = {}, pendingIndex = 1, index = 0, processed = 0,
+        marketKey = MarketKey(), lowest = {}, supply = {}, priceUnits = {},
+        pending = {}, pendingIndex = 1, index = 0, processed = 0,
         startedAt = startedAt, nextProgress = startedAt + 10, deadline = startedAt + scanTimeout,
     }
     JJAuctionPrices.lastScanAttempt = now
