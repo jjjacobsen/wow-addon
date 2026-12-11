@@ -34,7 +34,7 @@ local _, addon = ...
 -- https://www.wowhead.com/forever/spell=1270632/critter-cookie
 -- Solid Dynamite, Quick Facts Requires Engineering (175), not its output tooltip:
 -- https://www.wowhead.com/forever/spell=12586/solid-dynamite
--- Partial coverage: 1488 recipe spells. Missing or conflicting gates stay unknown.
+-- Partial coverage: 1490 recipe spells. Missing or conflicting gates stay unknown.
 -- Counts identify verified requirements, not currently obtainable recipes. Saved
 -- catalogs can include outputs whose availability is unverified. Neither a missing
 -- rank nor a client skill-line entry proves that a recipe is available in Forever.
@@ -50,7 +50,7 @@ local _, addon = ...
 -- https://www.wowhead.com/forever/skill=202/engineering
 -- https://www.wowhead.com/forever/skill=197/tailoring
 addon.ProfessionSkillRequirements = {
-    [165] = { -- Leatherworking, 548 verified recipes
+    [165] = { -- Leatherworking, 550 verified recipes
         -- https://guide.wow4ever.se/en/professions/leatherworking
         [2149] = 1, -- Forever Guide starter
         [2152] = 1, -- Forever Guide starter
@@ -227,6 +227,7 @@ addon.ProfessionSkillRequirements = {
         [19090] = 270, -- item 15764
         [19091] = 275, -- item 15765
         [19092] = 275, -- item 15768
+        [19093] = 300, -- user-confirmed Onyxia Scale Cloak
         [19094] = 270, -- item 15770
         [19095] = 290, -- item 15771
         [19097] = 290, -- item 15772
@@ -545,6 +546,7 @@ addon.ProfessionSkillRequirements = {
         [1292974] = 300, -- item 274005
         [1292975] = 300, -- item 274006
         [1292976] = 300, -- item 274007
+        [1294289] = 165, -- item 274491, Pattern: Centaur Hoofwarmers
         [1297126] = 285, -- item 275586
         [1297127] = 290, -- item 275587
         [1297128] = 295, -- item 275588
