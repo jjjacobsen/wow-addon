@@ -73,8 +73,8 @@ Shows the Revelation buff icon while your next guaranteed spell crit is availabl
 
 ## PvP trinket swap
 
-Equip the set named `pvp` to enable trinket swapping (case-insensitive). Equipping any other named set disables it. `/jj trinkets` and the PvP trinket swap checkbox still override it immediately. Your choice is saved per character until the next successful set equip. Put Defiler's Talisman or Greater Insignia of the Horde in the upper trinket slot and keep the other in your bags. An empty upper slot also works. The lower slot and unrelated gear are left alone
-Out of combat, the Talisman has priority unless it is on cooldown and the Insignia is ready. After Talisman use, the swap waits the full 15 seconds so it cannot cancel the shield early. If both are on cooldown, the Talisman has priority again. Equipping a trinket can briefly lock its use. Use `/use 13` in your macro to activate whichever trinket is equipped
+Equip the set named `cat` to enable trinket swapping (case-insensitive). Equipping any other named set disables it. `/jj trinkets` and the PvP trinket swap checkbox still override it immediately. Your choice is saved per character until the next successful set equip. Put Defiler's Talisman or Greater Insignia of the Horde in the upper trinket slot and keep the other in your bags. An empty upper slot also works. The lower slot and unrelated gear are left alone
+Out of combat, slot 13 favors the Insignia whenever it is ready. While the Insignia is on its use cooldown, the Talisman stays equipped even if both are on cooldown. After Talisman use, the swap back waits the full 15 seconds to protect its shield. Equipping a trinket can briefly lock its use. Use `/use 13` in your macro to activate whichever trinket is equipped
 
 ## Tank nameplates
 

@@ -27,7 +27,7 @@ local function SetEnabled(enabled)
     EventRegistry:TriggerEvent("wow-addon.PvPTrinketsEnabledChanged", enabled)
 end
 
-local function IsWearingPvPSet()
+local function IsWearingCatSet()
     local equippedName
     for _, setID in ipairs(C_EquipmentSet.GetEquipmentSetIDs()) do
         local name, _, _, isEquipped = C_EquipmentSet.GetEquipmentSetInfo(setID)
@@ -36,7 +36,7 @@ local function IsWearingPvPSet()
             equippedName = name
         end
     end
-    return equippedName ~= nil and equippedName:lower() == "pvp"
+    return equippedName ~= nil and equippedName:lower() == "cat"
 end
 
 local function ReadCooldown(id, worn, carried, now, serverNow)
@@ -113,7 +113,6 @@ Refresh = function()
             if carried[id] then talisman = id break end
         end
     end
-    if not talisman then return end
     JJPvPTrinketCooldowns = JJPvPTrinketCooldowns or {}
     local now, serverNow = GetTime(), GetServerTime()
     local talismanState, talismanWait = ReadCooldown(talisman, worn, carried[talisman], now, serverNow)
@@ -123,10 +122,9 @@ Refresh = function()
     if wait then ScheduleRefresh(wait) end
 
     local desired
-    if talismanState == "ready" or (talismanState == "personal" and insigniaState == "personal") then
-        desired = talisman
-    elseif talismanState == "personal" and insigniaState == "ready" then
-        if worn == talisman then
+    if insigniaState == "ready" then
+        if talisman and worn == talisman and talismanState ~= "ready" then
+            if talismanState ~= "personal" then return end
             -- Removing the Talisman cancels the absorb. Use its cooldown start
             -- so leaving combat or reloading does not restart the shield timer.
             local shieldWait = talismanWait - useDuration[talisman] + shieldDuration
@@ -136,6 +134,8 @@ Refresh = function()
             end
         end
         desired = insignia
+    elseif insigniaState == "personal" or (worn ~= insignia and not carried[insignia]) then
+        desired = talisman
     end
     if not desired or desired == worn then
         attempted = nil
@@ -187,7 +187,7 @@ frame:SetScript("OnEvent", function(_, event, arg, setID)
         attempted = nil
         if arg and setID then
             local name = C_EquipmentSet.GetEquipmentSetInfo(setID)
-            if name and name ~= "" then SetEnabled(name:lower() == "pvp") end
+            if name and name ~= "" then SetEnabled(name:lower() == "cat") end
         end
     elseif event == "PLAYER_REGEN_ENABLED" or event == "BAG_UPDATE_DELAYED" then
         attempted = nil
@@ -196,6 +196,6 @@ frame:SetScript("OnEvent", function(_, event, arg, setID)
         attempted = nil
     end
     if not inWorld or swapPending then return end
-    if JJPvPTrinketsEnabled == nil then SetEnabled(IsWearingPvPSet()) end
+    if JJPvPTrinketsEnabled == nil then SetEnabled(IsWearingCatSet()) end
     if addon.IsPvPTrinketsEnabled() and not queued then ScheduleRefresh(0) end
 end)
