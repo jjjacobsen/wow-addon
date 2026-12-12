@@ -166,7 +166,7 @@ function addon.AttachProfessionProfitWindow(profession)
                 row.item:SetText(entry.name)
                 row.recipe:SetText("#" .. entry.recipeID .. (entry.needsRecipe and " | Unlearned/unknown recipe required" or " | Learned"))
                 row.skill:SetText(entry.requiredSkill or "-")
-                row.roi:SetText(entry.cash > 0 and string.format("%.1f%%", 100 * entry.margin / entry.cash) or "-")
+                row.roi:SetText(entry.roi and string.format("%.1f%%", entry.roi) or "-")
                 row.supply:SetText(entry.supply or "-")
                 row.cost:SetText(Money(entry.cash))
                 row.sale:SetText(Money(entry.sale))
@@ -188,6 +188,20 @@ function addon.AttachProfessionProfitWindow(profession)
     end
 
     UpdateRows = function(view)
+        local gold = Character().gold
+        local key = gold.sortKey or "margin"
+        table.sort(view.entries, function(a, b)
+            local x, y = a[key], b[key]
+            if x == y then return a.recipeID < b.recipeID end
+            if x == nil then return false end
+            if y == nil then return true end
+            if gold.sortAscending then return x < y end
+            return x > y
+        end)
+        for field, button in pairs(view.sortHeaders) do
+            button.arrow:SetShown(key == field)
+            if key == field then button.arrow:SetRotation(gold.sortAscending and math.pi or 0) end
+        end
         local rows, others = {}, {}
         for _, entry in ipairs(view.entries) do
             table.insert(IsFavorite(entry.recipeID) and rows or others, entry)
@@ -214,9 +228,10 @@ function addon.AttachProfessionProfitWindow(profession)
         local hiddenRecipes = Character().gold.hiddenRecipes or {}
         for _, entry in ipairs(view.rawEntries) do
             local name = entry.name:match("|h%[(.-)%]|h") or entry.name
+            entry.sortName = name:lower()
             if not hiddenRecipes[entry.recipeID]
                 and (not addon.emptySkillOnly or entry.requiredSkill == nil)
-                and (query == "" or name:lower():find(query, 1, true)
+                and (query == "" or entry.sortName:find(query, 1, true)
                     or (entry.recipe.name or ""):lower():find(query, 1, true)) then
                 table.insert(view.entries, entry)
             end
@@ -357,13 +372,39 @@ function addon.AttachProfessionProfitWindow(profession)
         favoriteHeader:SetAtlas("auctionhouse-icon-favorite")
         favoriteHeader:SetSize(16, 16)
         favoriteHeader:SetPoint("TOPLEFT", 18, -95)
-        Text(view.page, 40, -93, 216, "GameFontNormal"):SetText("Item / recipe")
-        Text(view.page, 262, -93, 62, "GameFontNormal"):SetText(profession.skillLabel)
-        Text(view.page, 330, -93, 64, "GameFontNormal"):SetText("AH units")
-        Text(view.page, 400, -93, 120, "GameFontNormal"):SetText("Cash materials")
-        Text(view.page, 526, -93, 120, "GameFontNormal"):SetText("Gross sale")
-        Text(view.page, 652, -93, 120, "GameFontNormal"):SetText("Net cash profit")
-        Text(view.page, 778, -93, 68, "GameFontNormal"):SetText("ROI")
+        view.sortHeaders = {}
+        local function SortHeader(key, label, x, width)
+            local button = CreateFrame("Button", nil, view.page)
+            button:SetPoint("TOPLEFT", x, -93)
+            button:SetSize(width, 20)
+            button:SetFontString(Text(button, 0, 0, width, "GameFontNormal"))
+            button:SetText(label)
+            local arrow = button:CreateTexture(nil, "ARTWORK")
+            arrow:SetTexture("Interface\\Buttons\\UI-ChatIcon-ScrollDown-Up")
+            arrow:SetSize(12, 12)
+            arrow:SetPoint("LEFT", button, "LEFT", math.min(button:GetFontString():GetStringWidth() + 2, width - 9), 0)
+            arrow:Hide()
+            button.arrow = arrow
+            button:SetScript("OnClick", function()
+                local gold = Character().gold
+                if (gold.sortKey or "margin") == key then
+                    gold.sortAscending = not gold.sortAscending
+                else
+                    gold.sortAscending = key == "sortName"
+                end
+                gold.sortKey = key
+                UpdateRows(view)
+                view.scroll:SetVerticalScroll(0)
+            end)
+            view.sortHeaders[key] = button
+        end
+        SortHeader("sortName", "Item / recipe", 40, 216)
+        SortHeader("requiredSkill", profession.skillLabel, 262, 62)
+        SortHeader("supply", "AH units", 330, 64)
+        SortHeader("cash", "Cash materials", 400, 120)
+        SortHeader("sale", "Gross sale", 526, 120)
+        SortHeader("margin", "Net cash profit", 652, 120)
+        SortHeader("roi", "ROI", 778, 68)
         view.scroll = CreateFrame("ScrollFrame", nil, view.page, "ScrollFrameTemplate")
         view.scroll:SetPoint("TOPLEFT", 16, -120)
         view.scroll:SetPoint("BOTTOMRIGHT", -40, 40)

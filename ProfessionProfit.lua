@@ -243,19 +243,12 @@ function addon.AttachProfessionProfit(profession)
                         or entry.cash == nil or entry.netSale == nil or entry.margin == nil then
                         unavailable = unavailable + 1
                     else
+                        entry.roi = entry.cash > 0 and 100 * entry.margin / entry.cash or nil
                         table.insert(rows, entry)
                     end
                 end
             end
         end
-        table.sort(rows, function(a, b)
-            if a.margin ~= b.margin then
-                if a.margin == nil then return false end
-                if b.margin == nil then return true end
-                return a.margin > b.margin
-            end
-            return a.recipeID < b.recipeID
-        end)
         return rows, hidden, unavailable, gear
     end
 
