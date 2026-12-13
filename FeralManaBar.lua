@@ -1,5 +1,5 @@
 local _, addon = ...
-local mana = Enum.PowerType.Mana
+local mana, energy = Enum.PowerType.Mana, Enum.PowerType.Energy
 local feralForms = { [1] = true, [5] = true, [8] = true } -- Cat, Bear, Dire Bear
 
 local function Initialize(self)
@@ -31,7 +31,6 @@ local function Initialize(self)
     bar:SetPoint("TOPRIGHT", powerBar, "TOPRIGHT", -1, -drop - 1)
     bar:SetHeight(height - 2)
     bar:SetStatusBarTexture("Interface\\TargetingFrame\\UI-StatusBar")
-    bar:SetStatusBarColor(0.18, 0.52, 0.94)
     bar:SetMinMaxValues(0, 100)
 
     local background = bar:CreateTexture(nil, "BACKGROUND")
@@ -41,21 +40,27 @@ local function Initialize(self)
     text:SetPoint("RIGHT", powerBar.RightText, "RIGHT", 0, -drop)
 
     local function Refresh()
-        if not feralForms[GetShapeshiftFormID()] then
+        local power
+        if GetShapeshiftForm() == 0 then
+            power = energy
+            bar:SetStatusBarColor(1, 0.85, 0.1)
+        elseif feralForms[GetShapeshiftFormID()] then
+            power = mana
+            bar:SetStatusBarColor(0.18, 0.52, 0.94)
+        else
             bar:SetValue(0)
             text:SetText("")
             return
         end
-        local percent = UnitPowerPercent("player", mana, false, CurveConstants.ScaleTo100)
-        bar:SetValue(percent)
-        text:SetFormattedText("%d", UnitPower("player", mana))
+        bar:SetValue(UnitPowerPercent("player", power, false, CurveConstants.ScaleTo100))
+        text:SetFormattedText("%d", UnitPower("player", power))
     end
     bar:RegisterEvent("PLAYER_ENTERING_WORLD")
     bar:RegisterEvent("UPDATE_SHAPESHIFT_FORM")
     bar:RegisterUnitEvent("UNIT_POWER_UPDATE", "player")
     bar:RegisterUnitEvent("UNIT_MAXPOWER", "player")
     bar:SetScript("OnEvent", function(_, event, _, powerToken)
-        if (event == "UNIT_POWER_UPDATE" or event == "UNIT_MAXPOWER") and powerToken ~= "MANA" then
+        if (event == "UNIT_POWER_UPDATE" or event == "UNIT_MAXPOWER") and powerToken ~= "MANA" and powerToken ~= "ENERGY" then
             return
         end
         Refresh()
