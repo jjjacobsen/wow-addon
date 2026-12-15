@@ -75,7 +75,8 @@ function addon.CreateProfessionDetailView(profession, view)
     end
     local function Recalculate()
         local gold = Settings()
-        local basket = profession.DetailBasket(detail.entry.recipeID, detail.count, gold.materials, Bags())
+        local bags = detail.countBags:GetChecked() and Bags() or {}
+        local basket = profession.DetailBasket(detail.entry.recipeID, detail.count, gold.materials, bags)
         local mode = gold.materials == "farm" and "raw" or gold.materials
         local full = profession.DetailBasket(detail.entry.recipeID, detail.count, mode, {})
         local fullCost = 0
@@ -221,7 +222,12 @@ function addon.CreateProfessionDetailView(profession, view)
     detail.requirement:SetHeight(32)
     detail.requirement:SetJustifyV("TOP")
     detail.yield = Text(detail, 16, -149, 360)
-    Text(detail, 390, -149, 456, "GameFontDisableSmall"):SetText("Owned items excluded. Farm inputs cost zero")
+    detail.countBags = CreateFrame("CheckButton", nil, detail, "UICheckButtonTemplate")
+    detail.countBags:SetPoint("TOPLEFT", 390, -147)
+    detail.countBags:SetSize(24, 24)
+    detail.countBags.Text:SetText("Count bag items")
+    detail.countBags:SetScript("OnClick", Recalculate)
+    Text(detail, 560, -149, 286, "GameFontDisableSmall"):SetText("Farm inputs cost zero")
     detail.values = {}
     local labels = { "Buy from AH", "Buy from vendors", "Total new spending", "Gross price / item",
         "Gross sale", "AH fee (5%)", "Net proceeds", "Net cash profit" }
@@ -254,6 +260,7 @@ function addon.CreateProfessionDetailView(profession, view)
     end)
     function view.OpenDetail(entry)
         detail.entry, detail.count = entry, 1
+        detail.countBags:SetChecked(true)
         view.page:Hide()
         view.hidden:Hide()
         view.records:Hide()
