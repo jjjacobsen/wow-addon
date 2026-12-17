@@ -3,6 +3,7 @@ local _, addon = ...
 -- ChatChannels.db2 IDs, not local chat numbers
 local tradeChannels = { [1] = true, [2] = true, [42] = true } -- General, Trade, Trade (Services)
 local keywords = {
+    ony = true,
     pst = true,
     recruiting = true,
     lf = true,
