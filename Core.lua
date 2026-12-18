@@ -192,14 +192,14 @@ local function CreateSettings()
             addon.AlchemyCommand()
         elseif command == "alchscan" then
             addon.AlchemyScanCommand()
-        elseif command == "trinkets" then
+        elseif command == "pvp" or command == "trinkets" then
             ToggleTrinkets()
         elseif command == "tank" then
             ToggleTankMode()
         elseif command == "dmg" then
             ToggleDamageMeter()
         else
-            print("wow-addon: /jj, /jj rw, /jj bank, /jj free, /jj scan, /jj clear, /jj tank, /jj trinkets, /jj dmg, /jj lw, /jj lwscan, /jj empty, /jj cook, /jj cookscan, /jj fa, /jj fascan, /jj eng, /jj engscan, /jj tailor, /jj tailorscan, /jj alchemy, /jj alchscan")
+            print("wow-addon: /jj, /jj rw, /jj bank, /jj free, /jj scan, /jj clear, /jj tank, /jj pvp, /jj trinkets, /jj dmg, /jj lw, /jj lwscan, /jj empty, /jj cook, /jj cookscan, /jj fa, /jj fascan, /jj eng, /jj engscan, /jj tailor, /jj tailorscan, /jj alchemy, /jj alchscan")
         end
     end
 end

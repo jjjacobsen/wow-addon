@@ -27,7 +27,7 @@ local function SetEnabled(enabled)
     EventRegistry:TriggerEvent("wow-addon.PvPTrinketsEnabledChanged", enabled)
 end
 
-local function IsWearingCatSet()
+local function IsWearingPvPSet()
     local equippedName
     for _, setID in ipairs(C_EquipmentSet.GetEquipmentSetIDs()) do
         local name, _, _, isEquipped = C_EquipmentSet.GetEquipmentSetInfo(setID)
@@ -36,7 +36,7 @@ local function IsWearingCatSet()
             equippedName = name
         end
     end
-    return equippedName ~= nil and equippedName:lower() == "cat"
+    return equippedName ~= nil and equippedName:lower() == "pvp"
 end
 
 local function ReadCooldown(id, worn, carried, now, serverNow)
@@ -187,7 +187,7 @@ frame:SetScript("OnEvent", function(_, event, arg, setID)
         attempted = nil
         if arg and setID then
             local name = C_EquipmentSet.GetEquipmentSetInfo(setID)
-            if name and name ~= "" then SetEnabled(name:lower() == "cat") end
+            if name and name ~= "" then SetEnabled(name:lower() == "pvp") end
         end
     elseif event == "PLAYER_REGEN_ENABLED" or event == "BAG_UPDATE_DELAYED" then
         attempted = nil
@@ -196,6 +196,6 @@ frame:SetScript("OnEvent", function(_, event, arg, setID)
         attempted = nil
     end
     if not inWorld or swapPending then return end
-    if JJPvPTrinketsEnabled == nil then SetEnabled(IsWearingCatSet()) end
+    if JJPvPTrinketsEnabled == nil then SetEnabled(IsWearingPvPSet()) end
     if addon.IsPvPTrinketsEnabled() and not queued then ScheduleRefresh(0) end
 end)
