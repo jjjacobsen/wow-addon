@@ -6,6 +6,7 @@ local upper, lower = 13, 14
 -- Native equip restrictions and lockouts still apply. This feature never uses items.
 local talismans = { 20072, 21115, 21116, 21120 } -- Highest rank first
 local shieldDuration = 15
+local equipLockout = 30
 local insignia = 274444
 local useDuration = { [insignia] = 300 }
 for _, id in ipairs(talismans) do useDuration[id] = 180 end
@@ -117,12 +118,17 @@ Refresh = function()
     local now, serverNow = GetTime(), GetServerTime()
     local talismanState, talismanWait = ReadCooldown(talisman, worn, carried[talisman], now, serverNow)
     local insigniaState, insigniaWait = ReadCooldown(insignia, worn, carried[insignia], now, serverNow)
+    -- Overlap the equip lockout with the final seconds of the Insignia's use cooldown.
+    local equipEarly = insigniaState == "personal" and insigniaWait <= equipLockout
+    if insigniaState == "personal" and not equipEarly then
+        insigniaWait = insigniaWait - equipLockout
+    end
     local wait = talismanWait and insigniaWait and math.min(talismanWait, insigniaWait)
         or talismanWait or insigniaWait
     if wait then ScheduleRefresh(wait) end
 
     local desired
-    if insigniaState == "ready" then
+    if insigniaState == "ready" or equipEarly then
         if talisman and worn == talisman and talismanState ~= "ready" then
             if talismanState ~= "personal" then return end
             -- Removing the Talisman cancels the absorb. Use its cooldown start
